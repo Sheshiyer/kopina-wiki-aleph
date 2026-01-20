@@ -1,0 +1,144 @@
+---
+import { getCollection } from "astro:content";
+import {
+    FolderKanban,
+    Target,
+    FileText,
+    Image,
+    Users,
+    Megaphone,
+    Mail,
+    BookOpen,
+    File,
+} from "lucide-react";
+
+const allDocs = await getCollection("docs");
+
+// Group docs by category
+const docsByCategory = allDocs.reduce(
+    (acc, doc) => {
+        const category = doc.data.category;
+        if (!acc[category]) {
+            acc[category] = [];
+        }
+        acc[category].push(doc);
+        return acc;
+    },
+    {} as Record<string, typeof allDocs>,
+);
+
+// Define the custom order of categories
+const categoryOrder = [
+    "Foundation Phase",
+    "Positioning & Strategy",
+    "Campaign Content",
+    "Creative Marketing",
+    "Creative & Experience",
+    "Partnership & Outreach",
+    "Email Marketing",
+    "Reference Materials",
+];
+
+// Sort categories based on the defined order
+const sortedCategories = Object.keys(docsByCategory).sort((a, b) => {
+    const indexA = categoryOrder.indexOf(a);
+    const indexB = categoryOrder.indexOf(b);
+    return (indexA === -1 ? 999 : indexA) - (indexB === -1 ? 999 : indexB);
+});
+
+// Sort docs within each category by order
+sortedCategories.forEach((category) => {
+    docsByCategory[category].sort((a, b) => a.data.order - b.data.order);
+});
+
+const { currentSlug } = Astro.props;
+
+// Icon mapping
+const getCategoryIcon = (category: string) => {
+    switch (category) {
+        case "Foundation Phase":
+            return FolderKanban;
+        case "Positioning & Strategy":
+            return Target;
+        case "Campaign Content":
+            return FileText;
+        case "Creative & Experience":
+        case "Creative Marketing":
+            return Image;
+        case "Partnership & Outreach":
+            return Users;
+        case "Email Marketing":
+            return Mail;
+        case "Reference Materials":
+            return BookOpen;
+        default:
+            return File;
+    }
+};
+
+const getDocIcon = (category: string) => {
+    // Use a simpler file icon for individual docs, or specific ones if needed.
+    // For now, let's keep the category icon as the "theme" for the section,
+    // and maybe use a bullet or small file icon for the doc itself.
+    // The user asked to "replace emojis", implying the list items.
+    // Let's use a subtle FileText icon for all docs to keep it clean,
+    // OR re-use the category icon but smaller.
+    // Let's use the FileText icon for docs to distinguish them from the category header (which has no icon in the current new design)
+    // BUT, the dashboard has icons for categories.
+    // In the sidebar, the user sees a list of docs relative to a category.
+    // Let's use the generic FileText for docs, aligned with the "Lucide" requested style.
+    return FileText;
+};
+---
+
+<nav class="space-y-8">
+    {
+        sortedCategories.map((category) => {
+            const CatIcon = getCategoryIcon(category);
+            return (
+                <div class="category-group">
+                    <div class="flex items-center gap-2 mb-3 pl-3 text-copper opacity-90">
+                        <CatIcon size={16} />
+                        <h3 class="text-xs font-bold uppercase tracking-wider">
+                            {category}
+                        </h3>
+                    </div>
+
+                    <ul class="space-y-1">
+                        {docsByCategory[category].map((doc) => (
+                            <li>
+                                <a
+                                    href={`/docs/${doc.slug}`}
+                                    class:list={[
+                                        "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200 group",
+                                        currentSlug === doc.slug
+                                            ? "bg-white/10 text-white font-medium border-l-2 border-copper"
+                                            : "text-gray-400 hover:text-white hover:bg-white/5",
+                                    ]}
+                                >
+                                    <span
+                                        class:list={[
+                                            "opacity-50 group-hover:opacity-100 transition-opacity",
+                                            currentSlug === doc.slug
+                                                ? "text-copper"
+                                                : "",
+                                        ]}
+                                    >
+                                        <FileText size={14} />
+                                    </span>
+                                    {doc.data.title}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            );
+        })
+    }
+</nav>
+
+<style>
+    .text-copper {
+        color: var(--color-text-accent);
+    }
+</style>

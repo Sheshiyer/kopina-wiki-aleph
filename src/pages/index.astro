@@ -1,0 +1,228 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import GlassCard from "../components/GlassCard.astro";
+import LiquidEther from "../components/react/LiquidEther";
+import { PlugConnectedIcon } from "../components/react/PlugIcon";
+import { getCollection } from "astro:content";
+import {
+	FolderKanban,
+	Target,
+	FileText,
+	Image,
+	ArrowRight,
+} from "lucide-react";
+
+const allDocs = await getCollection("docs");
+
+// Map icons to categories
+const getIcon = (name: string) => {
+	switch (name) {
+		case "Foundation Phase":
+			return FolderKanban;
+		case "Positioning & Strategy":
+			return Target;
+		case "Campaign Content":
+			return FileText;
+		case "Creative & Experience":
+			return Image;
+		default:
+			return FileText;
+	}
+};
+
+const categories = [
+	{
+		name: "Foundation Phase",
+		description: "Core research and strategy docs",
+	},
+	{
+		name: "Positioning & Strategy",
+		description: "Market fit and brand positioning",
+	},
+	{
+		name: "Campaign Content",
+		description: "Ad copy, emails, and landing pages",
+	},
+	{
+		name: "Creative & Experience",
+		description: "Visuals, packaging, and unboxing",
+	},
+];
+---
+
+<BaseLayout title="Home">
+	<main
+		class="relative w-full min-h-screen overflow-x-hidden text-white selection:bg-copper/30"
+	>
+		<!-- Background: Liquid Ether -->
+		<div class="fixed inset-0 z-0">
+			<LiquidEther
+				client:only="react"
+				colors={["#5227FF", "#FF9FFC", "#B19EEF"]}
+				mouseForce={25}
+				cursorSize={120}
+				isViscous={true}
+				viscous={15}
+				iterationsViscous={20}
+				iterationsPoisson={20}
+				resolution={0.4}
+				autoDemo={true}
+				autoSpeed={0.4}
+				autoIntensity={1.8}
+				className="w-full h-full opacity-60"
+			/>
+			<div class="absolute inset-0 bg-bg-deep/50 backdrop-blur-[2px]">
+			</div>
+		</div>
+
+		<!-- Content Container -->
+		<div
+			class="relative z-10 container mx-auto px-6 py-20 md:py-32 max-w-7xl flex flex-col gap-24"
+		>
+			<!-- Header Section -->
+			<header class="max-w-3xl">
+				<div class="flex items-center gap-4 mb-6">
+					<div
+						class="p-2 bg-white/5 rounded-lg border border-white/10 backdrop-blur-md text-copper"
+					>
+						<PlugConnectedIcon client:load />
+					</div>
+					<span
+						class="px-3 py-1 rounded-full border border-white/10 bg-white/5 text-xs tracking-widest uppercase font-medium text-gray-300"
+					>
+						EST. 2026
+					</span>
+				</div>
+
+				<h1
+					class="text-6xl md:text-8xl font-display font-bold leading-none tracking-tighter mb-6 bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/40"
+				>
+					KOPINA<br />WIKI.
+				</h1>
+
+				<p
+					class="text-xl md:text-2xl text-gray-400 font-light max-w-xl leading-relaxed"
+				>
+					The central nervous system for campaign intelligence,
+					strategy, and creative execution.
+				</p>
+			</header>
+
+			<!-- Brand Gallery (Masonry) -->
+			<section aria-label="Brand Gallery" class="mb-24">
+				<div
+					class="grid grid-cols-1 md:grid-cols-12 gap-6 h-[600px] md:h-[500px]"
+				>
+					<!-- Main Moodboard (Large) -->
+					<div class="col-span-1 md:col-span-7 h-full">
+						<GlassCard
+							className="h-full p-0 relative group overflow-hidden border-white/10 bg-black/20"
+						>
+							<div
+								class="absolute top-4 left-4 z-20 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-white/10 text-[10px] font-bold uppercase tracking-widest text-white"
+							>
+								Moodboard
+							</div>
+							<img
+								src="/images/moodboard.png"
+								alt="Brand Moodboard"
+								class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 opacity-90 group-hover:opacity-100"
+							/>
+						</GlassCard>
+					</div>
+
+					<!-- Right Column (Stacked) -->
+					<div
+						class="col-span-1 md:col-span-5 flex flex-col gap-6 h-full"
+					>
+						<!-- Product Shot -->
+						<GlassCard
+							className="flex-1 p-0 relative group overflow-hidden border-white/10 bg-black/20"
+						>
+							<div
+								class="absolute top-4 right-4 z-20 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-white/10 text-[10px] font-bold uppercase tracking-widest text-white"
+							>
+								Product
+							</div>
+							<img
+								src="/images/product-shot-1.png"
+								alt="Product Detail"
+								class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 opacity-80 group-hover:opacity-100"
+							/>
+						</GlassCard>
+
+						<!-- Guidelines -->
+						<GlassCard
+							className="flex-1 p-0 relative group overflow-hidden border-white/10 bg-black/20"
+						>
+							<div
+								class="absolute top-4 right-4 z-20 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-white/10 text-[10px] font-bold uppercase tracking-widest text-white"
+							>
+								System
+							</div>
+							<img
+								src="/images/branding-guidelines.png"
+								alt="Brand Guidelines"
+								class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 opacity-80 group-hover:opacity-100"
+							/>
+						</GlassCard>
+					</div>
+				</div>
+			</section>
+
+			<!-- Navigation Categories -->
+			<section aria-label="Documentation Categories">
+				<div class="flex items-center justify-between mb-8">
+					<h2 class="text-2xl font-display font-semibold text-white">
+						Knowledge Base
+					</h2>
+					<div
+						class="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent ml-6"
+					>
+					</div>
+				</div>
+
+				<div
+					class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+				>
+					{
+						categories.map((cat) => {
+							const Icon = getIcon(cat.name);
+							const docSlug =
+								allDocs.find(
+									(d) => d.data.category === cat.name,
+								)?.slug || "";
+
+							return (
+								<a
+									href={`/docs/${docSlug}`}
+									class="group block h-full"
+								>
+									<GlassCard className="h-full p-6 hover:bg-white/10 transition-all duration-300 border-white/5 hover:border-copper/30 group-hover:-translate-y-1">
+										<div class="mb-6 text-copper/80 group-hover:text-copper transition-colors">
+											<Icon size={32} strokeWidth={1.5} />
+										</div>
+										<h3 class="text-lg font-bold text-white mb-2 group-hover:translate-x-1 transition-transform">
+											{cat.name}
+										</h3>
+										<p class="text-sm text-gray-500 group-hover:text-gray-400 transition-colors leading-relaxed">
+											{cat.description}
+										</p>
+
+										<div class="mt-6 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/40 group-hover:text-white transition-colors">
+											<span>Explore</span>
+											<ArrowRight
+												size={14}
+												class="group-hover:translate-x-1 transition-transform"
+											/>
+										</div>
+									</GlassCard>
+								</a>
+							);
+						})
+					}
+				</div>
+			</section>
+		</div>
+	</main>
+</BaseLayout>
